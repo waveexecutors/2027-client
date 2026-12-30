@@ -185,7 +185,7 @@ public final class ClickGuiScreen extends Screen {
     }
     private void sound(float pitch, float volume) {
         if (ClientSettings.uiSounds) MinecraftClient.getInstance().getSoundManager()
-                .play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, pitch, volume));
+                .play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, pitch));
     }
     private int accentColor() {
         if (!ClientSettings.rainbowAccent) return ACCENT;
