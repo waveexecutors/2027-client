@@ -4,9 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - '2027Client-Fabric-1.21.11.zip'
-      - 'gradlew'
+      - '.build-trigger'
+      - 'settings.gradle'
       - 'build.gradle'
+      - 'gradle.properties'
       - 'src/**'
   pull_request:
   workflow_dispatch:
@@ -27,31 +28,18 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Prepare project source
-        shell: bash
-        run: |
-          if [ -f "2027Client-Fabric-1.21.11.zip" ]; then
-            mkdir -p project
-            unzip -q "2027Client-Fabric-1.21.11.zip" -d project
-            echo "BUILD_DIR=project" >> "$GITHUB_ENV"
-          else
-            echo "BUILD_DIR=." >> "$GITHUB_ENV"
-          fi
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.9.4'
 
       - name: Build Fabric mod
-        shell: bash
-        run: |
-          cd "$BUILD_DIR"
-          chmod +x ./gradlew
-          ./gradlew --no-daemon clean build
+        run: gradle --no-daemon clean build
 
       - name: Upload remapped mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: 2027-client-1.21.11
-          path: ${{ env.BUILD_DIR }}/build/libs/*.jar
+          path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
