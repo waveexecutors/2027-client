@@ -4,12 +4,21 @@
   "version": "${version}",
   "name": "2027 Client",
   "description": "An independently developed modular Fabric client for Minecraft 1.21.11.",
-  "authors": ["2027 Client"],
+  "authors": [
+    "2027 Client"
+  ],
   "environment": "client",
   "entrypoints": {
-    "main": ["dev.twentyseven.client.TwentySevenCommon"],
-    "client": ["dev.twentyseven.client.TwentySevenClient"]
+    "main": [
+      "dev.twentyseven.client.TwentySevenCommon"
+    ],
+    "client": [
+      "dev.twentyseven.client.TwentySevenClient"
+    ]
   },
+  "mixins": [
+    "twentyseven.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~1.21.11",

@@ -4,6 +4,7 @@ import dev.twentyseven.client.ClientSettings;
 import dev.twentyseven.client.module.ClientModule;
 import dev.twentyseven.client.module.ModuleCategory;
 import dev.twentyseven.client.module.ModuleRegistry;
+import dev.twentyseven.client.ui.ClientFont;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -203,7 +204,7 @@ public final class ClickGuiScreen extends Screen {
         rounded(c, x + (active ? 18 : 2), y + 2, 16, 16, 8, active ? accent : 0xFF9BAEC2);
     }
     private void draw(DrawContext c, String value, int x, int y, int color) {
-        c.drawText(MinecraftClient.getInstance().textRenderer, value, x, y, color, false);
+        ClientFont.draw(c, value, x, y, color);
     }
     private static void rounded(DrawContext c, int x, int y, int w, int h, int radius, int color) {
         int r = Math.min(radius, Math.min(w / 2, h / 2));

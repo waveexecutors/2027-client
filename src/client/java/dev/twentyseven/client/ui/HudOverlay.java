@@ -2,6 +2,7 @@ package dev.twentyseven.client.ui;
 
 import dev.twentyseven.client.ClientSettings;
 import dev.twentyseven.client.TwentySevenClient;
+import dev.twentyseven.client.emote.EmoteManager;
 import dev.twentyseven.client.module.ModuleRegistry;
 import dev.twentyseven.client.module.impl.FinderModules;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -17,19 +18,19 @@ public final class HudOverlay {
             MinecraftClient c = MinecraftClient.getInstance();
             if (c.player == null || c.world == null) return;
             int y = 8;
+            if (!EmoteManager.activeName().isEmpty())
+                ClientFont.draw(graphics, "EMOTE  " + EmoteManager.activeName(), 8, c.getWindow().getScaledHeight() - 30, 0xFF8FE8F8);
             var radar = ModuleRegistry.byId("player-radar");
             if (radar != null && radar.enabled()) {
                 graphics.fill(6, y - 2, 184, y + 42, 0x990A101B);
-                graphics.drawText(c.textRenderer, "PLAYER RADAR", 11, y, 0xFF72DDF4, false);
+                ClientFont.draw(graphics, "PLAYER RADAR", 11, y, 0xFF72DDF4);
                 y += 12;
                 int shown = 0;
                 for (var player : c.world.getPlayers()) {
                     if (player == c.player || shown >= 3) continue;
                     long dist = Math.round(Math.sqrt(c.player.squaredDistanceTo(player)));
-                    graphics.drawText(c.textRenderer, player.getName().getString() + "  " + dist + "m",
-                            11, y, 0xFFE6EDF7, false);
-                    y += 10;
-                    shown++;
+                    ClientFont.draw(graphics, player.getName().getString() + "  " + dist + "m", 11, y, 0xFFE6EDF7);
+                    y += 10; shown++;
                 }
             }
             if (!ClientSettings.finderHud) return;
@@ -45,13 +46,12 @@ public final class HudOverlay {
                             MinecraftClient c, int y, int color) {
         int count = Math.min(positions.size(), 5);
         g.fill(6, y - 2, 205, y + 13 + count * 11, 0x990A101B);
-        g.drawText(c.textRenderer, title + " [" + positions.size() + "]", 11, y, color, false);
+        ClientFont.draw(g, title + " [" + positions.size() + "]", 11, y, color);
         y += 13;
         for (int i = 0; i < count; i++) {
             BlockPos p = positions.get(i);
             long distance = Math.round(Math.sqrt(c.player.squaredDistanceTo(p.toCenterPos())));
-            g.drawText(c.textRenderer, p.getX() + " " + p.getY() + " " + p.getZ() + "  ·  " + distance + "m",
-                    11, y, 0xFFE3EAF3, false);
+            ClientFont.draw(g, p.getX() + " " + p.getY() + " " + p.getZ() + "  ·  " + distance + "m", 11, y, 0xFFE3EAF3);
             y += 11;
         }
         return y + 5;

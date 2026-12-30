@@ -4,6 +4,7 @@ import dev.twentyseven.client.module.impl.SprintModule;
 import dev.twentyseven.client.module.impl.ZoomModule;
 import dev.twentyseven.client.module.impl.GameplayModules;
 import dev.twentyseven.client.module.impl.FinderModules;
+import dev.twentyseven.client.module.impl.AdvancedModules;
 import net.minecraft.client.MinecraftClient;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,17 +25,21 @@ public final class ModuleRegistry {
         if (registered) return;
         registered = true;
         register(new GameplayModules.TriggerBot());
-        register(new GameplayModules.HitSelect());
-        register(new GameplayModules.AutoMace());
+        register(new AdvancedModules.FakeLag());
+        register(new AdvancedModules.CrystalOptimizer());
+        register(new AdvancedModules.AutoCrystal());
         register(new SprintModule());
         register(new GameplayModules.Speed());
         register(new GameplayModules.Strafe());
         register(new GameplayModules.AutoJump());
         register(new ZoomModule());
         register(new GameplayModules.PlayerRadar());
+        register(new AdvancedModules.Xray());
         register(new GameplayModules.AutoTool());
         register(new FinderModules.BaseFinder());
         register(new FinderModules.ChunkFinder());
+        register(new GameplayModules.HitSelect());
+        register(new GameplayModules.AutoMace());
         loadSettings();
     }
 
@@ -43,7 +48,6 @@ public final class ModuleRegistry {
             throw new IllegalArgumentException("Duplicate module id: " + module.id());
         MODULES.add(module);
     }
-
     public static List<ClientModule> all() { return Collections.unmodifiableList(MODULES); }
     public static List<ClientModule> in(ModuleCategory category) {
         return MODULES.stream().filter(m -> m.category() == category).toList();
@@ -54,7 +58,6 @@ public final class ModuleRegistry {
     public static void tick(MinecraftClient client) {
         for (ClientModule module : MODULES) if (module.enabled()) module.tick(client);
     }
-
     private static Path configFile() {
         return MinecraftClient.getInstance().runDirectory.toPath().resolve("config").resolve("2027-client-modules.properties");
     }

@@ -1,7 +1,9 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "dev.twentyseven.mixin",
   "compatibilityLevel": "JAVA_21",
+  "refmap": "twentyseven.refmap.json",
   "client": [
     "ClientConnectionMixin",
     "XrayBlockStateMixin"
