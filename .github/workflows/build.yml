@@ -8,7 +8,6 @@ on:
       - 'gradlew'
       - 'build.gradle'
       - 'src/**'
-      - '.github/workflows/build.yml'
   pull_request:
   workflow_dispatch:
 
@@ -17,7 +16,6 @@ permissions:
 
 jobs:
   build:
-    if: ${{ hashFiles('2027Client-Fabric-1.21.11.zip', 'gradlew') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
