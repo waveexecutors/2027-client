@@ -36,8 +36,8 @@ public final class EmoteWheelScreen extends Screen {
         round(c,panelX,panelY,panelW,panelH,18,0xF4111926);
         round(c,panelX+18,panelY+17,38,38,12,0xFF173F54);
         ClientFont.draw(c,"G",panelX+31,panelY+30,0xFF73DDF5);
-        ClientFont.draw(c,"2027 EMOTE WHEEL",panelX+68,panelY+20,0xFFF2F7FC);
-        ClientFont.draw(c,"36 emotes · selects a related free music preview",panelX+68,panelY+39,0xFF9BAEC2);
+        ClientFont.draw(c,"2027 FULL-BODY EMOTES",panelX+68,panelY+20,0xFFF2F7FC);
+        ClientFont.draw(c,"36 animated routines · full player model moves in third-person",panelX+68,panelY+39,0xFF9BAEC2);
         List<EmoteManager.Emote> emotes=EmoteManager.all();
         for(int i=0;i<emotes.size();i++){
             int col=i%COLS,row=i/COLS,x=gridX+col*cellW,y=gridY+row*48;

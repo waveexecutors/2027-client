@@ -1,6 +1,8 @@
 package dev.twentyseven.client.module;
 
 import net.minecraft.client.MinecraftClient;
+import java.util.ArrayList;
+import java.util.List;
 
 public abstract class ClientModule {
     private final String id;
@@ -8,6 +10,7 @@ public abstract class ClientModule {
     private final String description;
     private final ModuleCategory category;
     private boolean enabled;
+    private final List<ModuleSetting> settings = new ArrayList<>();
 
     protected ClientModule(String id, String name, String description, ModuleCategory category) {
         this.id = id;
@@ -21,6 +24,11 @@ public abstract class ClientModule {
     public final String description() { return description; }
     public final ModuleCategory category() { return category; }
     public final boolean enabled() { return enabled; }
+    protected final ModuleSetting addSetting(ModuleSetting setting) { settings.add(setting); return setting; }
+    public final List<ModuleSetting> settings() { return List.copyOf(settings); }
+    public final ModuleSetting setting(String id) {
+        return settings.stream().filter(s -> s.id().equals(id)).findFirst().orElse(null);
+    }
 
     public final void setEnabled(boolean next) {
         if (enabled == next) return;

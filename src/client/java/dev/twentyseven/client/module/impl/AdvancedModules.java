@@ -3,6 +3,7 @@ package dev.twentyseven.client.module.impl;
 import dev.twentyseven.client.module.ClientModule;
 import dev.twentyseven.client.module.ModuleCategory;
 import dev.twentyseven.client.module.ModuleRegistry;
+import dev.twentyseven.client.module.ModuleSetting;
 import dev.twentyseven.client.network.FakeLagManager;
 import dev.twentyseven.client.render.XrayState;
 import net.minecraft.block.Blocks;
@@ -22,23 +23,30 @@ public final class AdvancedModules {
 
     public static final class FakeLag extends ClientModule {
         private static int delayMillis = 320;
+        private final ModuleSetting delay = addSetting(ModuleSetting.number("delay", "Packet delay (ms)", 320, 80, 900, 20));
         public FakeLag() {
             super("fake-lag", "FakeLag", "Delays local movement packets only; never holds keepalive or chat packets.", ModuleCategory.COMBAT);
         }
         public static int delayMillis() { return Math.max(80, Math.min(900, delayMillis)); }
         public static void setDelayMillis(int value) { delayMillis = Math.max(80, Math.min(900, value)); }
-        @Override public void tick(MinecraftClient client) { FakeLagManager.tick(); }
+        @Override public void tick(MinecraftClient client) { delayMillis = (int) delay.numberValue(); FakeLagManager.tick(); }
         @Override protected void onDisable(MinecraftClient client) { FakeLagManager.flushAll(); }
     }
 
     public static final class CrystalOptimizer extends ClientModule {
+        private static double selfWarningDistance = 4.0;
+        private final ModuleSetting selfWarning = addSetting(ModuleSetting.number("self-warning", "Self-distance penalty", 4, 2, 8, 0.5));
         public CrystalOptimizer() {
             super("crystal-optimizer", "Crystal Optimizer", "Prioritizes safe crystal bases close to the target and away from your own position.", ModuleCategory.COMBAT);
+        }
+        @Override public void tick(MinecraftClient client) {
+            selfWarningDistance = selfWarning.numberValue();
         }
         public static double score(MinecraftClient c, PlayerEntity target, BlockPos base) {
             double enemy = target.squaredDistanceTo(Vec3d.ofCenter(base.up()));
             double self = c.player == null ? 0 : c.player.squaredDistanceTo(Vec3d.ofCenter(base.up()));
-            return enemy + (self < 4.0 * 4.0 ? 1000.0 : 0.0) + (self < 5.0 * 5.0 ? 18.0 : 0.0);
+            double safe = selfWarningDistance * selfWarningDistance;
+            return enemy + (self < safe ? 1000.0 : 0.0) + (self < (safe + 9.0) ? 18.0 : 0.0);
         }
     }
 

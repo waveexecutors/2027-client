@@ -6,7 +6,8 @@
   "refmap": "twentyseven.refmap.json",
   "client": [
     "ClientConnectionMixin",
-    "XrayBlockStateMixin"
+    "XrayBlockStateMixin",
+    "PlayerEntityModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

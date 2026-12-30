@@ -2,6 +2,7 @@ package dev.twentyseven.client.module.impl;
 
 import dev.twentyseven.client.module.ClientModule;
 import dev.twentyseven.client.module.ModuleCategory;
+import dev.twentyseven.client.module.ModuleSetting;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShulkerBoxBlock;
@@ -18,12 +19,14 @@ public final class FinderModules {
     public static final class BaseFinder extends ClientModule {
         private final List<BlockPos> findings = new ArrayList<>();
         private int delay;
+        private final ModuleSetting scanDelay = addSetting(ModuleSetting.number("scan-delay", "Scan interval (ticks)", 20, 5, 100, 5));
+        private final ModuleSetting distance = addSetting(ModuleSetting.number("distance", "Scan distance", 96, 16, 192, 8));
         public BaseFinder() {
             super("base-finder", "Base Finder", "Finds loaded storage blocks buried below the local surface and lists their coordinates.", ModuleCategory.WORLD);
         }
         public List<BlockPos> findings() { return List.copyOf(findings); }
         @Override public void tick(MinecraftClient c) {
-            if (c.player == null || !(c.world instanceof ClientWorld world) || ++delay < 20) return;
+            if (c.player == null || !(c.world instanceof ClientWorld world) || ++delay < scanDelay.numberValue()) return;
             delay = 0;
             findings.clear();
             for (var entity : world.getBlockEntities()) {
@@ -34,7 +37,7 @@ public final class FinderModules {
                 if (pos.getY() >= surface - 2) continue;
                 BlockPos above = pos.up();
                 if (!world.getBlockState(above).isSolidBlock(world, above)) continue;
-                if (c.player.squaredDistanceTo(pos.toCenterPos()) > 96.0 * 96.0) continue;
+                if (c.player.squaredDistanceTo(pos.toCenterPos()) > distance.numberValue() * distance.numberValue()) continue;
                 findings.add(pos.toImmutable());
                 if (findings.size() >= 24) break;
             }
@@ -50,18 +53,21 @@ public final class FinderModules {
     public static final class ChunkFinder extends ClientModule {
         private final List<BlockPos> findings = new ArrayList<>();
         private int delay;
+        private final ModuleSetting scanDelay = addSetting(ModuleSetting.number("scan-delay", "Scan interval (ticks)", 40, 10, 200, 10));
+        private final ModuleSetting radius = addSetting(ModuleSetting.number("radius", "Scan radius", 16, 4, 48, 2));
         public ChunkFinder() {
             super("chunk-finder", "Chunk Finder", "Samples surface layers for player-built structures in nearby terrain.", ModuleCategory.WORLD);
         }
         public List<BlockPos> findings() { return List.copyOf(findings); }
         @Override public void tick(MinecraftClient c) {
-            if (c.player == null || !(c.world instanceof ClientWorld world) || ++delay < 40) return;
+            if (c.player == null || !(c.world instanceof ClientWorld world) || ++delay < scanDelay.numberValue()) return;
             delay = 0;
             findings.clear();
             int cx = c.player.getBlockX(), cz = c.player.getBlockZ();
+            int r = (int) radius.numberValue();
             BlockPos.Mutable cursor = new BlockPos.Mutable();
-            for (int x = cx - 16; x <= cx + 16; x += 2) {
-                for (int z = cz - 16; z <= cz + 16; z += 2) {
+            for (int x = cx - r; x <= cx + r; x += 2) {
+                for (int z = cz - r; z <= cz + r; z += 2) {
                     int surface = world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z) - 1;
                     for (int y = surface; y >= surface - 3; y--) {
                         cursor.set(x, y, z);

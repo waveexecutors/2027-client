@@ -5,6 +5,7 @@ import dev.twentyseven.client.module.impl.ZoomModule;
 import dev.twentyseven.client.module.impl.GameplayModules;
 import dev.twentyseven.client.module.impl.FinderModules;
 import dev.twentyseven.client.module.impl.AdvancedModules;
+import dev.twentyseven.client.module.impl.CombatModules;
 import net.minecraft.client.MinecraftClient;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,7 +28,10 @@ public final class ModuleRegistry {
         register(new GameplayModules.TriggerBot());
         register(new AdvancedModules.FakeLag());
         register(new AdvancedModules.CrystalOptimizer());
-        register(new AdvancedModules.AutoCrystal());
+        register(new CombatModules.AutoCrystal());
+        register(new CombatModules.SilentAura());
+        register(new CombatModules.AutoTotem());
+        register(new CombatModules.TargetHud());
         register(new SprintModule());
         register(new GameplayModules.Speed());
         register(new GameplayModules.Strafe());
@@ -66,14 +70,22 @@ public final class ModuleRegistry {
         try {
             Path path = configFile();
             if (Files.isRegularFile(path)) try (InputStream in = Files.newInputStream(path)) { p.load(in); }
-            for (ClientModule module : MODULES)
+            for (ClientModule module : MODULES) {
                 if (Boolean.parseBoolean(p.getProperty("module." + module.id(), "false"))) module.setEnabled(true);
+                for (ModuleSetting setting : module.settings()) {
+                    String raw = p.getProperty("setting." + module.id() + "." + setting.id());
+                    if (raw != null) setting.setRaw(raw);
+                }
+            }
         } catch (IOException ignored) { }
     }
     public static void saveSettings() {
         Properties p = new Properties();
-        for (ClientModule module : MODULES)
+        for (ClientModule module : MODULES) {
             p.setProperty("module." + module.id(), Boolean.toString(module.enabled()));
+            for (ModuleSetting setting : module.settings())
+                p.setProperty("setting." + module.id() + "." + setting.id(), setting.rawValue());
+        }
         try {
             Path path = configFile();
             Files.createDirectories(path.getParent());

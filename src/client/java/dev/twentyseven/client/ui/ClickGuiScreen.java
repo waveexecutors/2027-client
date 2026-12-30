@@ -78,14 +78,16 @@ public final class ClickGuiScreen extends Screen {
             if (over) hoverId = "tab-" + category.name();
         }
         draw(c, selected.title().toUpperCase(Locale.ROOT), contentX, panelY + 82 + dy, TEXT);
-        draw(c, selected == ModuleCategory.WORLD ? "Loaded-terrain scans · results appear on HUD" : "Module states and interface preferences are saved.",
+        draw(c, selected == ModuleCategory.WORLD ? "Loaded-terrain scans · results appear on HUD" : "Left click toggles · right click opens module settings.",
                 contentX, panelY + 98 + dy, MUTED);
 
         List<ClientModule> modules = filtered();
         int gap = 10, cardW = (contentW - gap * (columns - 1)) / columns;
         int rows = (modules.size() + columns - 1) / columns;
-        int settingsRows = selected == ModuleCategory.CLIENT ? 2 : 0;
-        int maxScroll = Math.max(0, (rows + settingsRows) * 68 - (contentBottom - contentY) + 8);
+        int settingsRows = selected == ModuleCategory.CLIENT ? (4 + columns - 1) / columns : 0;
+        int visualRows = selected == ModuleCategory.RENDER
+                ? (ClientSettings.visualOptions().size() + columns - 1) / columns : 0;
+        int maxScroll = Math.max(0, (rows + settingsRows + visualRows) * 68 - (contentBottom - contentY) + 8);
         targetScroll = Math.max(0, Math.min(targetScroll, maxScroll));
 
         for (int i = 0; i < modules.size(); i++) {
@@ -102,6 +104,22 @@ public final class ClickGuiScreen extends Screen {
             if (desc.length() > max) desc = desc.substring(0, max - 1) + "…";
             draw(c, desc, x + 13, y + 32, MUTED);
             drawToggle(c, x + cardW - 48, y + 19, m.enabled(), accent);
+        }
+
+        if (selected == ModuleCategory.RENDER) {
+            List<ClientSettings.VisualOption> visuals = ClientSettings.visualOptions();
+            for (int i = 0; i < visuals.size(); i++) {
+                ClientSettings.VisualOption option = visuals.get(i);
+                int col = i % columns, row = rows + i / columns;
+                int x = contentX + col * (cardW + gap), y = contentY + row * 68 - Math.round(scroll);
+                if (y + 58 < contentY || y > contentBottom) continue;
+                boolean over = mx >= x && mx <= x + cardW && my >= y && my <= y + 58;
+                if (over) hoverId = "visual-" + option.id();
+                rounded(c, x, y, cardW, 58, 11, over ? HOVER : CARD);
+                draw(c, option.label(), x + 13, y + 13, TEXT);
+                draw(c, "HUD / visual overlay", x + 13, y + 33, MUTED);
+                drawToggle(c, x + cardW - 48, y + 19, ClientSettings.visualEnabled(option.id()), accent);
+            }
         }
 
         if (selected == ModuleCategory.CLIENT) {
@@ -135,6 +153,19 @@ public final class ClickGuiScreen extends Screen {
 
     @Override public boolean mouseClicked(Click click, boolean doubled) {
         int mx = (int) Math.round(click.x()), my = (int) Math.round(click.y());
+        if (click.button() == 1) {
+            List<ClientModule> configure = filtered();
+            int gap = 10, cardW = (contentW - gap * (columns - 1)) / columns;
+            for (int i = 0; i < configure.size(); i++) {
+                int col = i % columns, row = i / columns;
+                int x = contentX + col * (cardW + gap), y = contentY + row * 68 - Math.round(scroll);
+                if (mx >= x && mx <= x + cardW && my >= y && my <= y + 58) {
+                    client.setScreen(new ModuleSettingsScreen(this, configure.get(i)));
+                    return true;
+                }
+            }
+            return true;
+        }
         if (click.button() != 0) return super.mouseClicked(click, doubled);
         int sx = panelX + 18, sy = panelY + 82;
         for (ModuleCategory category : ModuleCategory.values()) {
@@ -151,6 +182,19 @@ public final class ClickGuiScreen extends Screen {
             if (mx >= x && mx <= x + cardW && my >= y && my <= y + 58) {
                 ClientModule m = modules.get(i); m.toggle(); ModuleRegistry.saveSettings();
                 sound(m.enabled() ? 1.16F : 0.84F, 0.65F); return true;
+            }
+        }
+        if (selected == ModuleCategory.RENDER) {
+            List<ClientSettings.VisualOption> visuals = ClientSettings.visualOptions();
+            for (int i = 0; i < visuals.size(); i++) {
+                int col = i % columns, row = rows + i / columns;
+                int x = contentX + col * (cardW + gap), y = contentY + row * 68 - Math.round(scroll);
+                if (mx >= x && mx <= x + cardW && my >= y && my <= y + 58) {
+                    ClientSettings.toggleVisual(visuals.get(i).id());
+                    ClientSettings.save();
+                    sound(1.0F, 0.55F);
+                    return true;
+                }
             }
         }
         if (selected == ModuleCategory.CLIENT) for (int i = 0; i < 4; i++) {
