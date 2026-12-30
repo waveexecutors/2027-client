@@ -1,9 +1,24 @@
 # 2027 Client
 
-Minecraft Java 1.21.11 Fabric client.
+An independently implemented Fabric client mod for Minecraft Java 1.21.11.
 
-## Build with GitHub Actions
+## Build
+GitHub Actions builds the mod after source changes and on manual dispatch. Download the `2027-client-1.21.11` artifact from a successful Actions run.
 
-Upload the project source archive as `2027Client-Fabric-1.21.11.zip` to the repository root, or upload the extracted project files (including `gradlew`) to the root. The GitHub Actions workflow builds with JDK 21 and publishes the remapped mod JAR as a workflow artifact.
+## Modules
+- Combat: Trigger Bot, Hit Select, Auto Mace
+- Movement: Sprint, Speed, Strafe, Auto Jump
+- Render: Zoom, Player Radar
+- Player: Auto Tool
+- World: Base Finder, Chunk Finder
+- Client: UI sounds, smooth GUI animation, rainbow accent and finder HUD settings
 
-Open **Actions → Build 2027 Client** to view the build and download its artifact.
+Open the ClickGUI with **Right Shift**. Module states and interface preferences are stored in the Minecraft config folder.
+
+## Finder limitations
+Base Finder inspects block entities in chunks currently loaded by the client. Chunk Finder samples nearby surface layers for common player-built block types. Neither module can reveal unloaded chunks or data the server has not sent.
+
+Combat and movement helpers remain subject to server rules and anti-cheat behavior.
+
+## Source
+The implementation in this repository is independently written and does not bundle third-party client source.
